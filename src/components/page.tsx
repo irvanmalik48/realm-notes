@@ -40,7 +40,7 @@ export function Page({
       <main
         className={cn(
           "mx-auto w-full max-w-7xl flex-1 px-5 lg:px-8",
-          compact ? "pt-6 pb-10" : "pt-8 pb-20 sm:pt-12",
+          compact ? "pt-6 pb-6" : "pt-8 pb-20 sm:pt-12",
         )}
       >
         {back ? (
