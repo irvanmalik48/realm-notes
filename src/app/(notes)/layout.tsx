@@ -1,5 +1,6 @@
 import { LogOut, NotebookPen, UserRound } from "lucide-react";
 import Link from "next/link";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -49,6 +50,7 @@ export default function NotesLayout({
         </div>
       </header>
       <TooltipProvider delay={400}>{children}</TooltipProvider>
+      <SiteFooter />
     </div>
   );
 }
