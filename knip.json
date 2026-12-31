@@ -1,0 +1,21 @@
+{
+  "$schema": "https://unpkg.com/knip@5/overview/config-schema.json",
+  "next": {
+    "entry": [
+      "next.config.{js,ts,cjs,mjs}",
+      "src/proxy.ts",
+      "src/app/**/{page,layout,loading,error,not-found,route,default,robots,sitemap}.{js,jsx,ts,tsx}"
+    ]
+  },
+  "vitest": {
+    "entry": ["src/**/*.test.ts"]
+  },
+  "project": ["src/**/*.{ts,tsx}"],
+  "ignore": ["src/components/ui/**"],
+  "ignoreDependencies": ["katex", "shadcn", "tw-animate-css", "tailwindcss"],
+  "rules": {
+    "exports": "warn",
+    "types": "warn",
+    "duplicates": "warn"
+  }
+}
