@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Page } from "@/components/page";
 import { toSignIn } from "@/lib/current-session";
-import type { Note } from "@/lib/notes";
+import type { Note, TagsAnswer } from "@/lib/notes";
 import { userApi } from "@/lib/user-api";
 import { NoteView } from "./note-view";
 
@@ -14,7 +14,10 @@ export default async function NotePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const result = await userApi<Note>(`/v1/notes/${encodeURIComponent(id)}`);
+  const [result, tags] = await Promise.all([
+    userApi<Note>(`/v1/notes/${encodeURIComponent(id)}`),
+    userApi<TagsAnswer>("/v1/notes/tags"),
+  ]);
   if (!result.ok) {
     if (result.status === 401) toSignIn(`/notes/${id}`);
     if (result.status === 404) notFound();
@@ -22,7 +25,11 @@ export default async function NotePage({
   return (
     <Page compact back={{ href: "/", label: "Notes" }}>
       {result.ok ? (
-        <NoteView key={id} loaded={result.data} />
+        <NoteView
+          key={id}
+          loaded={result.data}
+          knownTags={tags.ok ? tags.data.tags.map(({ name }) => name) : []}
+        />
       ) : (
         <p role="alert" className="text-sm text-destructive">
           {result.error}
