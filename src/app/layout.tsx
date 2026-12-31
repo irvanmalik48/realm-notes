@@ -43,11 +43,7 @@ export default async function RootLayout({
       lang="en"
       className={cn("scheme-dark dark", inter.variable, geistMono.variable)}
     >
-      <body
-        className={cn(
-          "min-h-dvh bg-background font-sans text-foreground antialiased",
-        )}
-      >
+      <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
         <SmoothScroll />
         {children}
       </body>
