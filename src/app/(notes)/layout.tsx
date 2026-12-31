@@ -2,6 +2,7 @@ import { LogOut, NotebookPen, UserRound } from "lucide-react";
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { env } from "@/env";
 
 const items = [
@@ -47,7 +48,7 @@ export default function NotesLayout({
           </div>
         </div>
       </header>
-      {children}
+      <TooltipProvider delay={400}>{children}</TooltipProvider>
     </div>
   );
 }
