@@ -13,6 +13,7 @@ import {
   Sigma,
 } from "lucide-react";
 import { useRef } from "react";
+import { TipButton } from "@/components/tip-button";
 import { Button } from "@/components/ui/button";
 import { type Edit, insertBlock, prefixLines, wrap } from "@/lib/markdown-edit";
 
@@ -51,14 +52,19 @@ export const commands = {
   formula: inlineOrBlock("$", "$$"),
 } satisfies Record<string, Command>;
 
-const buttons: { label: string; icon: LucideIcon; command: Command }[] = [
+const buttons: {
+  label: string;
+  keys?: string;
+  icon: LucideIcon;
+  command: Command;
+}[] = [
   {
     label: "Heading",
     icon: Heading2,
     command: (text, start, end) => prefixLines(text, start, end, "## "),
   },
-  { label: "Bold (Ctrl+B)", icon: Bold, command: commands.bold },
-  { label: "Italic (Ctrl+I)", icon: Italic, command: commands.italic },
+  { label: "Bold", keys: "Ctrl+B", icon: Bold, command: commands.bold },
+  { label: "Italic", keys: "Ctrl+I", icon: Italic, command: commands.italic },
   {
     label: "List",
     icon: List,
@@ -69,9 +75,9 @@ const buttons: { label: string; icon: LucideIcon; command: Command }[] = [
     icon: ListChecks,
     command: (text, start, end) => prefixLines(text, start, end, "- [ ] "),
   },
-  { label: "Link (Ctrl+K)", icon: Link2, command: commands.link },
+  { label: "Link", keys: "Ctrl+K", icon: Link2, command: commands.link },
   { label: "Code", icon: Code, command: inlineOrBlock("`", "```") },
-  { label: "Formula (Ctrl+M)", icon: Sigma, command: commands.formula },
+  { label: "Formula", keys: "Ctrl+M", icon: Sigma, command: commands.formula },
 ];
 
 export function Toolbar({
@@ -87,26 +93,21 @@ export function Toolbar({
       aria-label="Formatting"
       className="no-scrollbar flex min-w-0 overflow-x-auto max-lg:order-last max-lg:w-full"
     >
-      {buttons.map(({ label, icon: Icon, command }) => (
-        <Button
+      {buttons.map(({ label, keys, icon: Icon, command }) => (
+        <TipButton
           key={label}
-          variant="ghost"
+          label={label}
+          keys={keys}
           size="icon-sm"
-          title={label}
-          aria-label={label}
+          className="max-[24rem]:min-w-0 max-[24rem]:flex-1"
           onClick={() => onCommand(command)}
         >
           <Icon aria-hidden />
-        </Button>
+        </TipButton>
       ))}
-      <Button
-        variant="ghost"
-        size="sm"
-        title="Add pictures; you can also paste or drop them into the text"
-        onClick={() => picker.current?.click()}
-      >
+      <Button variant="ghost" size="sm" onClick={() => picker.current?.click()}>
         <ImagePlus aria-hidden />
-        Picture
+        <span className="max-[24rem]:sr-only">Picture</span>
       </Button>
       <input
         ref={picker}
