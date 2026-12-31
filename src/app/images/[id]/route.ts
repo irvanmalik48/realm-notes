@@ -17,6 +17,8 @@ export async function GET(
       "Content-Type": type,
       // An image never changes; signing out clears the browser's copy
       "Cache-Control": "private, max-age=86400, immutable",
+      // Nobody else who signs in on this browser gets it from the cache either
+      Vary: "Cookie",
       "Content-Security-Policy": "default-src 'none'; sandbox",
     },
   });
