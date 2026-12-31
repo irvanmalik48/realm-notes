@@ -20,6 +20,7 @@ export type NoteSummary = Omit<Note, "content" | "version"> & {
 };
 
 export type NotesPage = { notes: NoteSummary[]; total: number };
+export type TagsAnswer = { tags: { name: string; count: number }[] };
 
 /** The form realm-api stores a title in. */
 export const cleanTitle = (title: string) =>
@@ -45,6 +46,10 @@ export const sameDraft = (a: Draft, b: Draft) =>
 export function plainExcerpt(markdown: string): string {
   return (
     markdown
+      // Formulas and tables of their own say little in one line
+      .replace(/\$\$[\s\S]*?(?:\$\$|$)/g, " ")
+      .replace(/^[ \t|:-]+$/gm, "")
+      .replace(/^[ \t]*\|.*$/gm, (row) => row.replaceAll("|", " "))
       // A picture whose address was cut off at the end counts too
       .replace(/!\[([^\]]*)\]\([^)]*(?:\)|$)/g, "$1")
       .replace(/\[([^\]]*)\]\([^)]*(?:\)|$)/g, "$1")
