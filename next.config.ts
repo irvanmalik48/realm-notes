@@ -25,6 +25,11 @@ const nextConfig: NextConfig = {
     // The Content-Security-Policy differs per request, so src/proxy.ts sets it
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Notes must not stay in the browser after signing out
+      {
+        source: "/api/:path*",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }],
+      },
       // These answers carry sign-in cookies and codes
       {
         source: "/auth/:path*",
