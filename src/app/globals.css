@@ -256,6 +256,11 @@
 
 /* A note as it reads */
 .note {
+  /* Formulas can place parts anywhere, but not over the page around the note */
+  position: relative;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+  isolation: isolate;
   overflow-wrap: anywhere;
   line-height: 1.7;
 
@@ -314,10 +319,11 @@
       padding-inline-start: 1.5em;
     }
   }
-  .task-list-item input {
+  .task-list-item [data-slot="checkbox"] {
+    display: inline-flex;
     margin-inline-end: 0.6em;
-    vertical-align: -0.1em;
-    accent-color: var(--primary);
+    vertical-align: -0.15em;
+    cursor: pointer;
   }
   blockquote {
     padding-inline-start: 1em;
