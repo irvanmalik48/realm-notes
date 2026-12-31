@@ -39,11 +39,12 @@ export default async function RootLayout({
   // A page built in advance could not carry the script nonce of its request
   await connection();
   return (
-    <html lang="en" className="scheme-dark dark">
+    <html
+      lang="en"
+      className={cn("scheme-dark dark", inter.variable, geistMono.variable)}
+    >
       <body
         className={cn(
-          inter.variable,
-          geistMono.variable,
           "min-h-dvh bg-background font-sans text-foreground antialiased",
         )}
       >
