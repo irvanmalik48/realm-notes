@@ -6,6 +6,17 @@ import {
   deleteNote,
   restoreNote,
 } from "@/app/(notes)/actions";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useTimeZone } from "@/lib/browser";
 import { type NoteSummary, noteName, plainExcerpt } from "@/lib/notes";
@@ -43,7 +54,7 @@ function TrashedNote({ note }: { note: NoteSummary }) {
       <div className="flex min-w-0 flex-col gap-1">
         <span className="truncate font-medium">{name}</span>
         {note.title && note.excerpt ? (
-          <span className="line-clamp-1 text-sm text-muted-foreground">
+          <span className="line-clamp-1 text-sm break-all text-muted-foreground">
             {plainExcerpt(note.excerpt)}
           </span>
         ) : null}
@@ -58,49 +69,49 @@ function TrashedNote({ note }: { note: NoteSummary }) {
           </span>
         ) : null}
       </div>
-      {confirming ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <span className="text-sm">This cannot be undone.</span>
-          <Button
-            variant="destructive"
-            size="sm"
-            autoFocus
-            disabled={pending}
-            onClick={() => run(deleteNote)}
+      <div className="flex shrink-0 gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={`Restore ${name}`}
+          disabled={pending}
+          onClick={() => run(restoreNote)}
+        >
+          Restore
+        </Button>
+        <AlertDialog open={confirming} onOpenChange={setConfirming}>
+          <AlertDialogTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={`Delete ${name} forever`}
+                disabled={pending}
+              />
+            }
           >
             Delete forever
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={pending}
-            onClick={() => setConfirming(false)}
-          >
-            Keep
-          </Button>
-        </div>
-      ) : (
-        <div className="flex shrink-0 gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label={`Restore ${name}`}
-            disabled={pending}
-            onClick={() => run(restoreNote)}
-          >
-            Restore
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label={`Delete ${name} forever`}
-            disabled={pending}
-            onClick={() => setConfirming(true)}
-          >
-            Delete forever
-          </Button>
-        </div>
-      )}
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete this note forever?</AlertDialogTitle>
+              <AlertDialogDescription className="break-words">
+                “{name}” will be gone for good.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Keep it</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                disabled={pending}
+                onClick={() => run(deleteNote)}
+              >
+                Delete forever
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
     </li>
   );
 }
