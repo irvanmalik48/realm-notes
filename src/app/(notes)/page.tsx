@@ -1,14 +1,12 @@
-import { Search } from "lucide-react";
-import Form from "next/form";
 import Link from "next/link";
 import { NewNote } from "@/components/new-note";
 import { NoteList } from "@/components/note-list";
 import { Page } from "@/components/page";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchNotes } from "@/components/search-notes";
+import { buttonVariants } from "@/components/ui/button";
 import { toSignIn } from "@/lib/current-session";
 import { listHref } from "@/lib/note-list";
-import type { NotesPage } from "@/lib/notes";
+import type { NotesPage, TagsAnswer } from "@/lib/notes";
 import { userApi } from "@/lib/user-api";
 import { cn } from "@/lib/utils";
 
@@ -40,7 +38,7 @@ export default async function NotesListPage({
   });
   const [list, tags] = await Promise.all([
     userApi<NotesPage>(`/v1/notes?${query}`),
-    userApi<{ tags: { name: string; count: number }[] }>("/v1/notes/tags"),
+    userApi<TagsAnswer>("/v1/notes/tags"),
   ]);
   if (!list.ok && list.status === 401) toSignIn(listHref({ q, tag, page }));
 
@@ -51,31 +49,7 @@ export default async function NotesListPage({
     <Page title="Notes">
       <div className="mb-8 flex flex-col gap-4">
         <div className="flex flex-wrap items-start gap-2">
-          <Form
-            action="/"
-            role="search"
-            className="flex min-w-0 flex-1 gap-2 sm:max-w-md"
-          >
-            {tag ? <input type="hidden" name="tag" value={tag} /> : null}
-            <Input
-              // A new address brings a new value with it
-              key={q}
-              type="search"
-              name="q"
-              defaultValue={q}
-              placeholder={tag ? `Search in #${tag}` : "Search your notes"}
-              aria-label="Search your notes"
-              maxLength={200}
-            />
-            <Button
-              type="submit"
-              variant="outline"
-              size="icon"
-              aria-label="Search"
-            >
-              <Search aria-hidden />
-            </Button>
-          </Form>
+          <SearchNotes q={q} tag={tag} />
           <NewNote tag={tag} />
         </div>
         {tags.ok && tags.data.tags.length > 0 ? (
