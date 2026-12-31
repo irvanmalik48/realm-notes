@@ -1,0 +1,8 @@
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+
+# One KaTeX, so that the formulas match the stylesheet
+overrides:
+  "micromark-extension-math>katex": "^0.19.4"
+  "rehype-katex>katex": "^0.19.4"
