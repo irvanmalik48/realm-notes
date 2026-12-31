@@ -20,6 +20,14 @@ describe("plainExcerpt", () => {
     ).toBe("Plan done with a link quote E = mc^2");
   });
 
+  it("leaves out formula blocks and the lines of tables", () => {
+    expect(
+      plainExcerpt(
+        "a\n\n$$\nx^2\n$$\n\n| b | c |\n|---|:-:|\n| d | e |\n\n$$\\int",
+      ),
+    ).toBe("a b c d e");
+  });
+
   it("copes with a picture cut off at the end", () => {
     expect(plainExcerpt("Look ![a cat](/images/1234-56")).toBe("Look a cat");
   });
