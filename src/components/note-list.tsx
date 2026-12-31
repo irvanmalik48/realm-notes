@@ -41,7 +41,7 @@ export function NoteList({ notes }: { notes: NoteSummary[] }) {
                   </time>
                 </span>
                 {note.title && excerpt ? (
-                  <span className="line-clamp-2 max-w-[80ch] text-sm leading-relaxed text-muted-foreground">
+                  <span className="line-clamp-2 max-w-[80ch] text-sm wrap-anywhere leading-relaxed text-muted-foreground">
                     {excerpt}
                   </span>
                 ) : null}
