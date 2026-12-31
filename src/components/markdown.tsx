@@ -1,11 +1,15 @@
+"use client";
+
 import { memo } from "react";
-import ReactMarkdown, { type Components } from "react-markdown";
+import ReactMarkdown, { type Components, type Options } from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
-import { PlainImage } from "@/components/plain-image";
+import { NoteImage } from "@/components/note-image";
+import { Checkbox } from "@/components/ui/checkbox";
+import { rehypeHtmlText, rehypeTasks } from "@/lib/rehype-note";
 
-const components: Components = {
+const staticComponents: Components = {
   a: ({ node: _, href, children, ...props }) =>
     // Footnotes link within the note
     href?.startsWith("#") ? (
@@ -17,24 +21,46 @@ const components: Components = {
         {children}
       </a>
     ),
-  img: ({ node: _, src, alt = "", ...props }) =>
-    typeof src === "string" && src ? (
-      <PlainImage src={src} alt={alt} loading="lazy" {...props} />
-    ) : (
-      <span className="text-muted-foreground">{alt || "Image"}</span>
-    ),
+  img: ({ src, alt = "" }) => {
+    const address = typeof src === "string" ? src : undefined;
+    return <NoteImage key={address} src={address} alt={alt} />;
+  },
 };
 
 const remarkPlugins = [remarkGfm, remarkMath];
-const rehypePlugins = [
-  [rehypeKatex, { trust: false, strict: "ignore" }] as [
-    typeof rehypeKatex,
-    { trust: boolean; strict: "ignore" },
+const rehypePlugins: Options["rehypePlugins"] = [
+  rehypeTasks,
+  rehypeHtmlText,
+  // Limits keep a formula from freezing the page or covering what is around the note
+  [
+    rehypeKatex,
+    { trust: false, strict: "ignore", maxSize: 20, maxExpand: 500 },
   ],
 ];
 
 /** Markdown with GitHub's additions and formulas. HTML in it is shown as text, never run. */
-export const Markdown = memo(function Markdown({ text }: { text: string }) {
+export const Markdown = memo(function Markdown({
+  text,
+  onToggleTask,
+}: {
+  text: string;
+  /** Gets where the item of a clicked checkbox starts in the text. */
+  onToggleTask: (offset: number) => void;
+}) {
+  const components: Components = {
+    ...staticComponents,
+    input: ({ node, checked }) => {
+      const { dataOffset, dataLabel } = node?.properties ?? {};
+      return (
+        <Checkbox
+          checked={Boolean(checked)}
+          disabled={typeof dataOffset !== "number"}
+          aria-label={String(dataLabel || "Done")}
+          onCheckedChange={() => onToggleTask(Number(dataOffset))}
+        />
+      );
+    },
+  };
   return (
     <div className="note">
       <ReactMarkdown
