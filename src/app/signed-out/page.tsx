@@ -1,5 +1,6 @@
 import { NotebookPen } from "lucide-react";
 import type { Metadata } from "next";
+import { SiteFooter } from "@/components/site-footer";
 import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Signed out" };
@@ -30,22 +31,25 @@ export default async function SignedOutPage({
       error === "sign-in-failed" || error === "unavailable" ? error : "done"
     ];
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-8 px-5 py-12">
-      <NotebookPen className="size-8" aria-hidden />
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">
-          {title}
-        </h1>
-        <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
-          {text}
-        </p>
-      </div>
-      <a
-        href="/auth/sign-in"
-        className={buttonVariants({ size: "lg", className: "w-full" })}
-      >
-        Sign in to your notes
-      </a>
-    </main>
+    <div className="flex min-h-dvh flex-col">
+      <main className="mx-auto flex flex-1 w-full max-w-sm flex-col justify-center gap-8 px-5 py-12">
+        <NotebookPen className="size-8" aria-hidden />
+        <div className="flex flex-col gap-2">
+          <h1 className="text-2xl font-semibold tracking-tight text-balance">
+            {title}
+          </h1>
+          <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
+            {text}
+          </p>
+        </div>
+        <a
+          href="/auth/sign-in"
+          className={buttonVariants({ size: "lg", className: "w-full" })}
+        >
+          Sign in to your notes
+        </a>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }
