@@ -7,11 +7,13 @@ other app.
 ## What it does
 
 - **Notes** are written in Markdown with GitHub's additions (tables, checklists,
-  strikethrough) beside a live preview. HTML in a note is shown as text.
+  strikethrough) beside a live preview. The editor is CodeMirror, and checkboxes in the
+  preview change the text. HTML in a note is shown as text.
 - **Formulas** are written between dollar signs, `$e^{i\pi} = -1$` in a line or `$$` around
   a block, and drawn by KaTeX.
 - **Pictures** are pasted, dropped or picked. The browser reduces those over 4 MB or 4096
-  pixels before it sends them. Only the note's owner can open them.
+  pixels before it sends them. Only the note's owner can open them. One from another site
+  loads only on a click, because that site would learn when the note is opened.
 - **Saving** happens while writing. A note that was changed elsewhere in the meantime is
   never overwritten without asking.
 - **Finding** works by search, tags and pins.
