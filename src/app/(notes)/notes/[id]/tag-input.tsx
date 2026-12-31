@@ -1,63 +1,111 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useState } from "react";
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxContent,
+  ComboboxItem,
+  ComboboxList,
+  useComboboxAnchor,
+} from "@/components/ui/combobox";
 import { cleanTag, MAX_TAG, MAX_TAGS } from "@/lib/notes";
 
+/** Picks from the tags other notes have, or adds a new one. */
 export function TagInput({
   tags,
+  known,
   onChange,
 }: {
   tags: string[];
+  known: string[];
   onChange: (tags: string[]) => void;
 }) {
   const [text, setText] = useState("");
+  const anchor = useComboboxAnchor();
+  const typed = cleanTag(text);
+  const full = tags.length >= MAX_TAGS;
+  const all = [...new Set([...known, ...tags])].sort();
+  const items = all.filter((tag) => tag.includes(typed));
+  if (typed && !all.includes(typed)) items.unshift(typed);
 
-  const add = () => {
-    const tag = cleanTag(text);
+  const change = (next: string[]) => {
     setText("");
-    if (tag && !tags.includes(tag)) onChange([...tags, tag]);
+    onChange(next.slice(0, MAX_TAGS));
+  };
+  const addTyped = () => {
+    if (typed && !tags.includes(typed)) change([...tags, typed]);
+    else setText("");
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 text-sm">
-      {tags.map((tag) => (
-        <span
-          key={tag}
-          className="inline-flex max-w-full items-center rounded-md bg-secondary pl-2"
-        >
-          <span className="truncate">#{tag}</span>
-          <button
-            type="button"
-            aria-label={`Remove the tag ${tag}`}
-            onClick={() => onChange(tags.filter((other) => other !== tag))}
-            className="rounded-md p-1.5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <X className="size-3" aria-hidden />
-          </button>
-        </span>
-      ))}
-      {tags.length < MAX_TAGS ? (
-        <input
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          onBlur={add}
-          onKeyDown={(event) => {
-            if (event.nativeEvent.isComposing) return;
-            if (event.key === "Enter" || event.key === ",") {
-              event.preventDefault();
-              add();
-            } else if (event.key === "Backspace" && text === "")
-              onChange(tags.slice(0, -1));
-          }}
-          placeholder="Add a tag"
+    <Combobox
+      multiple
+      autoHighlight
+      items={items}
+      filter={null}
+      value={tags}
+      onValueChange={(next, { reason }) => {
+        // Escape would remove every tag
+        if (reason !== "escape-key") change(next);
+      }}
+      inputValue={text}
+      onInputValueChange={(next, { reason }) => {
+        // Clicking elsewhere would throw away what is typed, which onBlur adds
+        if (reason === "input-change" || reason === "escape-key") setText(next);
+      }}
+    >
+      <ComboboxChips
+        ref={anchor}
+        className="min-h-8 w-fit max-w-full border-transparent bg-transparent px-0 py-0.5 shadow-none has-data-[slot=combobox-chip]:px-0 dark:bg-transparent"
+      >
+        {tags.map((tag) => (
+          <ComboboxChip key={tag} className="h-6 max-w-full text-sm">
+            <span className="truncate">#{tag}</span>
+          </ComboboxChip>
+        ))}
+        <ComboboxChipsInput
+          placeholder={full ? "" : "Add a tag"}
           aria-label="Add a tag"
+          disabled={full}
           maxLength={MAX_TAG}
           autoCapitalize="none"
           enterKeyHint="done"
-          className="h-7 w-28 rounded-md bg-transparent px-1.5 text-base outline-none placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50 first:-ml-1.5 md:text-sm"
+          className="h-7 min-w-24 bg-transparent text-base placeholder:text-muted-foreground md:text-sm"
+          onKeyDown={(event) => {
+            if (event.key !== "," || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            addTyped();
+          }}
+          onBlur={(event) => {
+            const into = event.relatedTarget;
+            // Choosing from the list adds that tag instead
+            if (!into?.closest("[data-slot=combobox-content]")) addTyped();
+          }}
         />
-      ) : null}
-    </div>
+      </ComboboxChips>
+      <ComboboxContent
+        anchor={anchor}
+        className="data-[chips=true]:min-w-56 w-56"
+      >
+        <ComboboxList>
+          {items.map((tag) => (
+            <ComboboxItem key={tag} value={tag}>
+              {all.includes(tag) ? (
+                <span className="truncate">#{tag}</span>
+              ) : (
+                <>
+                  <Plus aria-hidden />
+                  <span className="truncate">Add #{tag}</span>
+                </>
+              )}
+            </ComboboxItem>
+          ))}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
   );
 }
