@@ -84,3 +84,14 @@ export function insertBlock(
     select: [at + focus[0], at + focus[1]],
   };
 }
+
+/** Checks or unchecks the checklist item that starts at `offset`; null if there is none. */
+export function toggleTask(text: string, offset: number): Edit | null {
+  const item = /^(?:[-*+]|\d{1,9}[.)])\s+\[([ x])\]/i.exec(
+    text.slice(offset, offset + 40),
+  );
+  if (!item) return null;
+  const at = offset + item[0].length - 2;
+  const insert = item[1] === " " ? "x" : " ";
+  return { from: at, to: at + 1, insert, select: [at + 2, at + 2] };
+}
