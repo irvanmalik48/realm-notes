@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { type Edit, insertBlock, prefixLines, wrap } from "./markdown-edit";
+import {
+  type Edit,
+  insertBlock,
+  prefixLines,
+  toggleTask,
+  wrap,
+} from "./markdown-edit";
 
 /** Applies an edit and marks the new selection with brackets. */
 const apply = (text: string, { from, to, insert, select }: Edit) => {
@@ -37,5 +43,20 @@ describe("insertBlock", () => {
       "before \n\n$$\n[]\n$$\n\nafter",
     );
     expect(apply("", insertBlock("", 0, 0, "x", [0, 1]))).toBe("[x]\n\n");
+  });
+});
+
+describe("toggleTask", () => {
+  it("flips the item that starts at the offset", () => {
+    const text = "- [ ] a\n  1. [X] b";
+    const flip = (offset: number) => {
+      const edit = toggleTask(text, offset);
+      return (
+        edit && text.slice(0, edit.from) + edit.insert + text.slice(edit.to)
+      );
+    };
+    expect(flip(0)).toBe("- [x] a\n  1. [X] b");
+    expect(flip(10)).toBe("- [ ] a\n  1. [ ] b");
+    expect(flip(3)).toBeNull();
   });
 });
