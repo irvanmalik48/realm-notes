@@ -128,6 +128,18 @@
   html {
     @apply font-sans;
   }
+  /* Parts that scroll on their own get a bar like the page's */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--foreground) 30%, transparent)
+      transparent;
+  }
+  /* OverlayScrollbar takes its place. Set here, so the page is not wider once it loads */
+  @media (width >= 48rem) and (scripting: enabled) {
+    html {
+      scrollbar-width: none;
+    }
+  }
 }
 
 /* View Transition Timing Variables */
