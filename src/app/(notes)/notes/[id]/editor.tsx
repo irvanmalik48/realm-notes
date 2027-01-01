@@ -308,7 +308,7 @@ export function Editor({
         onChange={(tags) => change({ tags })}
       />
 
-      <div className="sticky top-14 z-30 -mx-5 flex shrink-0 flex-col gap-2 border-y bg-background/90 px-5 py-1.5 backdrop-blur-md lg:mx-0 lg:px-0">
+      <div className="sticky top-14 z-30 -mx-5 flex shrink-0 flex-col gap-2 border-y bg-background/90 px-5 py-1.5 backdrop-blur-md pointer-coarse:bg-background lg:mx-0 lg:px-0">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <fieldset aria-label="View" className="flex">
             {modes.map((option) =>
