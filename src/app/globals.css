@@ -220,6 +220,25 @@
   }
 }
 
+/* Titles that lead from a list to their page. Scaled by height, so the letters keep their
+   proportions when one box is wider than the other */
+::view-transition-group(.title-morph) {
+  animation-duration: var(--duration-move);
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-old(.title-morph),
+::view-transition-new(.title-morph) {
+  width: auto;
+  height: 100%;
+}
+/* One after the other, because the two may break into lines differently */
+::view-transition-old(.title-morph) {
+  animation: var(--duration-exit) ease-in both fade reverse;
+}
+::view-transition-new(.title-morph) {
+  animation: var(--duration-enter) ease-out var(--duration-exit) both fade;
+}
+
 /* The bar under the current header link glides to the next one */
 ::view-transition-group(.nav-bar) {
   animation-duration: var(--duration-move);
@@ -251,6 +270,43 @@
 /* Suppress default root cross-fade so only targeted content animates */
 ::view-transition-old(root),
 ::view-transition-new(root) {
+  animation: none;
+}
+
+/* CustomCursor takes the place of the system's. It stays above everything, and is not
+   frozen or faded with the page while a transition runs. */
+.custom-cursor-active,
+.custom-cursor-active * {
+  /* biome-ignore lint/complexity/noImportantStyles: has to win over the cursor of every element */
+  cursor: none !important;
+}
+.custom-cursor-pointer {
+  view-transition-name: custom-cursor-pointer;
+}
+.custom-cursor-trail {
+  view-transition-name: custom-cursor-trail;
+}
+::view-transition-group(custom-cursor-pointer),
+::view-transition-group(custom-cursor-trail) {
+  animation: none;
+  z-index: 300;
+}
+/* In a transition there is no page below to blend with, so these are the colors it would
+   have. On dark pages the dot still has to show on top of the trail */
+::view-transition-group(custom-cursor-pointer),
+::view-transition-group(custom-cursor-trail) {
+  mix-blend-mode: normal;
+}
+.dark::view-transition-group(custom-cursor-pointer) {
+  z-index: 301;
+  mix-blend-mode: difference;
+}
+::view-transition-old(custom-cursor-pointer),
+::view-transition-old(custom-cursor-trail) {
+  display: none;
+}
+::view-transition-new(custom-cursor-pointer),
+::view-transition-new(custom-cursor-trail) {
   animation: none;
 }
 
