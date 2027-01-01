@@ -11,6 +11,9 @@ import "lenis/dist/lenis.css";
  */
 export function SmoothScroll() {
   useEffect(() => {
+    // It only smooths wheels, and its loop would keep a phone busy for nothing
+    if (!window.matchMedia("(any-pointer: fine)").matches) return;
+
     const lenis = new Lenis({
       autoRaf: true,
       // Text areas, code blocks and tables keep their own scrolling
