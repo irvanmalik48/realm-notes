@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { useTimeZone } from "@/lib/browser";
 import { groupNotes } from "@/lib/note-list";
 import { type NoteSummary, noteName, plainExcerpt } from "@/lib/notes";
@@ -32,7 +33,13 @@ export function NoteList({ notes }: { notes: NoteSummary[] }) {
                 className="flex flex-col gap-1 rounded-md px-3 py-3 outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <span className="flex items-baseline justify-between gap-4">
-                  <span className="truncate font-medium">{name}</span>
+                  <ViewTransition
+                    name={`note-${note.id}`}
+                    share="title-morph"
+                    default="none"
+                  >
+                    <span className="truncate font-medium">{name}</span>
+                  </ViewTransition>
                   <time
                     dateTime={note.updated_at}
                     className="shrink-0 text-sm text-muted-foreground tabular-nums"
