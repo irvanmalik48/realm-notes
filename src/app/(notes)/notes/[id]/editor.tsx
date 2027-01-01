@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
   useTransition,
+  ViewTransition,
 } from "react";
 import { pinNote, trashNote } from "@/app/(notes)/actions";
 import { Markdown } from "@/components/markdown";
@@ -254,27 +255,33 @@ export function Editor({
       onKeyDown={onKeyDown}
     >
       <div className="flex items-start gap-3">
-        <h1 className="min-w-0 flex-1">
-          <Textarea
-            ref={titleField}
-            rows={1}
-            value={draft.title}
-            onChange={(event) =>
-              change({ title: event.target.value.replace(/\s*\n\s*/g, " ") })
-            }
-            onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.nativeEvent.isComposing)
-                return;
-              event.preventDefault();
-              view.current?.focus();
-            }}
-            placeholder="Title"
-            aria-label="Title"
-            maxLength={MAX_TITLE}
-            enterKeyHint="next"
-            className="min-h-0 resize-none rounded-sm border-0 bg-transparent p-0 text-2xl leading-tight font-semibold tracking-tight shadow-none placeholder:text-muted-foreground/60 focus-visible:ring-0 sm:text-3xl md:text-3xl dark:bg-transparent"
-          />
-        </h1>
+        <ViewTransition
+          name={`note-${note.id}`}
+          share="title-morph"
+          default="none"
+        >
+          <h1 className="min-w-0 flex-1">
+            <Textarea
+              ref={titleField}
+              rows={1}
+              value={draft.title}
+              onChange={(event) =>
+                change({ title: event.target.value.replace(/\s*\n\s*/g, " ") })
+              }
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" || event.nativeEvent.isComposing)
+                  return;
+                event.preventDefault();
+                view.current?.focus();
+              }}
+              placeholder="Title"
+              aria-label="Title"
+              maxLength={MAX_TITLE}
+              enterKeyHint="next"
+              className="min-h-0 resize-none rounded-sm border-0 bg-transparent p-0 text-2xl leading-tight font-semibold tracking-tight shadow-none placeholder:text-muted-foreground/60 focus-visible:ring-0 sm:text-3xl md:text-3xl dark:bg-transparent"
+            />
+          </h1>
+        </ViewTransition>
         <div className="flex shrink-0 gap-1">
           <TipButton
             label={pinned ? "Unpin" : "Pin to the top"}
