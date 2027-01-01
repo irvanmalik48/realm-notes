@@ -22,7 +22,10 @@ const groups = [
 /** The same in every Realm app; change it in all of them. */
 export function SiteFooter({ className }: { className?: string }) {
   return (
-    <footer className={cn("border-t text-sm text-muted-foreground", className)}>
+    <footer
+      style={{ viewTransitionName: "site-footer" }}
+      className={cn("border-t text-sm text-muted-foreground", className)}
+    >
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-x-10 gap-y-3 px-5 py-6 sm:flex-row sm:flex-wrap sm:items-center lg:px-8">
         <p className="sm:mr-auto">© Irvan Malik Azantha</p>
         {groups.map(({ label, links }) => (
