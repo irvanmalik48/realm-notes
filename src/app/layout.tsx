@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
 import { connection } from "next/server";
 import "./globals.css";
+import { OverlayScrollbar } from "@/components/overlay-scrollbar";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +46,7 @@ export default async function RootLayout({
     >
       <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
         <SmoothScroll />
+        <OverlayScrollbar />
         {children}
       </body>
     </html>
