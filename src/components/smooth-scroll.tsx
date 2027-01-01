@@ -19,7 +19,16 @@ export function SmoothScroll() {
       anchors: true,
       stopInertiaOnNavigate: true,
     });
-    return () => lenis.destroy();
+    // A page still gliding would work against a dragged scrollbar
+    const settle = () => {
+      lenis.stop();
+      lenis.start();
+    };
+    window.addEventListener("pointerdown", settle, { capture: true });
+    return () => {
+      window.removeEventListener("pointerdown", settle, { capture: true });
+      lenis.destroy();
+    };
   }, []);
 
   return null;
