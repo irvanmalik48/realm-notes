@@ -6,6 +6,7 @@ import { CustomCursor } from "@/components/custom-cursor";
 import { HistoryTransition } from "@/components/history-transition";
 import { OverlayScrollbar } from "@/components/overlay-scrollbar";
 import { SmoothScroll } from "@/components/smooth-scroll";
+import { SteadyTransition } from "@/components/steady-transition";
 import { cn } from "@/lib/utils";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -50,6 +51,7 @@ export default async function RootLayout({
         <SmoothScroll />
         <OverlayScrollbar />
         <HistoryTransition />
+        <SteadyTransition />
         {children}
         <CustomCursor />
       </body>
