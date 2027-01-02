@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { NewNote } from "@/components/new-note";
 import { NoteList } from "@/components/note-list";
 import { Page } from "@/components/page";
@@ -81,28 +82,46 @@ export default async function NotesListPage({
         ) : null}
       </div>
 
-      {!list.ok ? (
-        <p role="alert" className="text-sm text-destructive">
-          {list.error}
-        </p>
-      ) : list.data.notes.length > 0 ? (
-        <NoteList notes={list.data.notes} />
-      ) : (
-        <div className="flex flex-col items-start gap-4 border-t py-10">
-          <p className="max-w-[60ch] leading-relaxed text-pretty text-muted-foreground">
-            {filtered
-              ? "No note matches."
-              : page > 1
-                ? "There are no notes on this page."
-                : "Nothing here yet. Start a note to write text, formulas and pictures that only you can see."}
-          </p>
-          {filtered || page > 1 ? (
-            <Link href="/" className={linkButton}>
-              Show all notes
-            </Link>
-          ) : null}
+      {/* Same page, other notes: only the list changes */}
+      <ViewTransition
+        key={`${q}|${tag}|${page}`}
+        enter={{
+          "nav-forward": "nav-forward",
+          "nav-back": "nav-back",
+          default: "fade-in",
+        }}
+        exit={{
+          "nav-forward": "nav-forward",
+          "nav-back": "nav-back",
+          default: "fade-out",
+        }}
+        default="none"
+      >
+        <div>
+          {!list.ok ? (
+            <p role="alert" className="text-sm text-destructive">
+              {list.error}
+            </p>
+          ) : list.data.notes.length > 0 ? (
+            <NoteList notes={list.data.notes} />
+          ) : (
+            <div className="flex flex-col items-start gap-4 border-t py-10">
+              <p className="max-w-[60ch] leading-relaxed text-pretty text-muted-foreground">
+                {filtered
+                  ? "No note matches."
+                  : page > 1
+                    ? "There are no notes on this page."
+                    : "Nothing here yet. Start a note to write text, formulas and pictures that only you can see."}
+              </p>
+              {filtered || page > 1 ? (
+                <Link href="/" className={linkButton}>
+                  Show all notes
+                </Link>
+              ) : null}
+            </div>
+          )}
         </div>
-      )}
+      </ViewTransition>
 
       {pages > 1 ? (
         <nav
